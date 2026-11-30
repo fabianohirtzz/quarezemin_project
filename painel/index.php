@@ -10,6 +10,7 @@ $novos = (int) $pdo->query("SELECT COUNT(*) FROM revendedores WHERE situacao = '
 $total = (int) $pdo->query('SELECT COUNT(*) FROM revendedores')->fetchColumn();
 $ativos = (int) $pdo->query("SELECT COUNT(*) FROM revendedores WHERE situacao = 'ativo'")->fetchColumn();
 $rotulosNovos = (int) $pdo->query("SELECT COUNT(*) FROM rotulos WHERE situacao = 'novo'")->fetchColumn();
+$pedidosNovos = (int) $pdo->query("SELECT COUNT(*) FROM pedidos WHERE situacao = 'novo'")->fetchColumn();
 $hoje = date('Y-m-d');
 $st = $pdo->prepare("SELECT COUNT(*) FROM agendamentos WHERE status = 'pendente' AND data >= ?");
 $st->execute([$hoje]);
@@ -30,6 +31,11 @@ painel_header('Início', 'inicio', $user);
       <h1 class="title"><em>Olá,</em> <?= e($primeiro) ?></h1>
     </header>
 
+    <?php if ($pedidosNovos): ?>
+      <a class="notice notice--link" href="pedidos.php?situacao=novo">
+        <?= $pedidosNovos ?> <?= $pedidosNovos === 1 ? 'pedido novo de vinho esperando' : 'pedidos novos de vinho esperando' ?> resposta. Ver pedidos
+      </a>
+    <?php endif; ?>
     <?php if ($rotulosNovos): ?>
       <a class="notice notice--link" href="rotulos.php?situacao=novo">
         <?= $rotulosNovos ?> <?= $rotulosNovos === 1 ? 'pedido novo de rótulo personalizado esperando' : 'pedidos novos de rótulo personalizado esperando' ?> resposta. Ver pedidos

@@ -27,10 +27,14 @@ const PRODUTOS_ORIGINAIS = [
     ['suco-uva-integral', 'Suco de Uva Integral', 'Suco de Uva', 'Isabel e Bordô · Integral', 'Isabel e Bordô', '1 litro', 'Sem álcool', '4 a 6°C', 'Aspecto vívido e brilhante, coloração vermelho violeta e aroma intenso e fresco que lembra frutos vermelhos maduros.', ''],
 ];
 
+/** Rótulos que também saem em garrafão (reunião de 27/11). */
+const PRODUTOS_GARRAFAO = ['branco-seco-goethe', 'branco-suave-goethe', 'tinto-seco-bordo', 'tinto-suave-bordo'];
+
 /** Na primeira vez, cadastra os 12 rótulos do site. Só roda uma vez. */
 function catalogo_semear(): void
 {
     if (ajuste('produtos_semeados', false)) {
+        catalogo_semear_tamanhos();
         return;
     }
     $pdo = db();
@@ -42,6 +46,46 @@ function catalogo_semear(): void
         }
     }
     salvar_ajuste('produtos_semeados', true);
+    catalogo_semear_tamanhos();
+}
+
+/** Preenche uma vez os tamanhos à venda: o volume de cada rótulo e o garrafão onde existe. */
+function catalogo_semear_tamanhos(): void
+{
+    if (ajuste('tamanhos_semeados', false)) {
+        return;
+    }
+    $pdo = db();
+    $up = $pdo->prepare('UPDATE produtos SET tamanhos = ? WHERE id = ?');
+    foreach ($pdo->query("SELECT id, slug, volume FROM produtos WHERE tamanhos = ''")->fetchAll() as $p) {
+        $t = [$p['volume'] ?: '750ml'];
+        if (in_array($p['slug'], PRODUTOS_GARRAFAO, true)) {
+            $t[] = 'Garrafão 4,6 L';
+        }
+        $up->execute([implode(', ', $t), $p['id']]);
+    }
+    salvar_ajuste('tamanhos_semeados', true);
+}
+
+/** "750ml ,  Garrafão 4,6 L," vira "750ml, Garrafão 4,6 L" (sem repetidos, até 6). */
+function tamanhos_normalizar(string $txt): string
+{
+    $partes = [];
+    foreach (preg_split('/\s*(?:;|(?<![0-9]),|,(?![0-9]))\s*/u', $txt) ?: [] as $t) {
+        $t = clean_text($t, 40);
+        if ($t !== '' && !in_array($t, $partes, true)) {
+            $partes[] = $t;
+        }
+    }
+    return mb_substr(implode(', ', array_slice($partes, 0, 6)), 0, 160);
+}
+
+/** Lista de tamanhos à venda de um produto. */
+function produto_tamanhos(array $p): array
+{
+    $lista = preg_split('/\s*(?:;|(?<![0-9]),|,(?![0-9]))\s*/u', trim((string) ($p['tamanhos'] ?? ''))) ?: [];
+    $lista = array_values(array_filter($lista, fn($t) => $t !== ''));
+    return $lista ?: [($p['volume'] ?? '') ?: '750ml'];
 }
 
 function catalogo_produtos(bool $soAtivos): array

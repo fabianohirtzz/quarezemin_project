@@ -14,7 +14,7 @@ const PRODUCTS = [
     href: "produto-margherita-branco-seco.html",
     line: "Linha Margherita · Goethe 100%",
     desc: "Mel, flores brancas e toque mineral. Homenagem à mãe do fundador.",
-    meta: "750ml · 11,5% · IP Vales da Uva Goethe",
+    meta: "750ml · 11,5% · D.O. Vales da Uva Goethe",
     prizes: [{ metal: "prata", ano: "2026", label: "Prata · Brasil Wine Cup 2026" }],
   },
   {
@@ -44,7 +44,7 @@ const PRODUCTS = [
     href: "produto-rose-goethe.html",
     line: "Linha Goethe · 100% Goethe",
     desc: "Morango, framboesa e pêssego. Demi-sec premiado, fácil de amar.",
-    meta: "750ml · 11% · IP Vales da Uva Goethe",
+    meta: "750ml · 11% · D.O. Vales da Uva Goethe",
     prizes: [
       { metal: "bronze", ano: "2026", label: "Bronze · Brasil Wine Cup 2026" },
       { metal: "prata", ano: "2024", label: "Prata · Vinhos de Mesa 2024" },

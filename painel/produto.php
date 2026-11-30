@@ -12,7 +12,7 @@ $pdo = db();
 $id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
 $erro = '';
 
-$p = ['id' => 0, 'nome' => '', 'linha' => 'Mesa', 'estilo' => '', 'uva' => '', 'volume' => '750ml', 'alcool' => '', 'servir' => '',
+$p = ['id' => 0, 'nome' => '', 'linha' => 'Mesa', 'estilo' => '', 'uva' => '', 'volume' => '750ml', 'tamanhos' => '', 'alcool' => '', 'servir' => '',
     'descricao' => '', 'premio' => '', 'foto' => '', 'codigo' => '', 'ean' => '', 'caixa' => null, 'preco' => null, 'ativo' => 1];
 if ($id) {
     catalogo_semear();
@@ -47,6 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'estilo' => clean_text($_POST['estilo'] ?? '', 80),
             'uva' => clean_text($_POST['uva'] ?? '', 60),
             'volume' => clean_text($_POST['volume'] ?? '', 20),
+            'tamanhos' => tamanhos_normalizar((string) ($_POST['tamanhos'] ?? '')),
             'alcool' => clean_text($_POST['alcool'] ?? '', 20),
             'servir' => clean_text($_POST['servir'] ?? '', 20),
             'descricao' => clean_text(preg_replace('/\s*\R\s*/u', ' ', (string) ($_POST['descricao'] ?? '')) ?? '', 320),
@@ -88,11 +89,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         if (!$erro) {
             $foto = $fotoNova ?: $p['foto'];
-            $valores = [$novo['nome'], $linha, $novo['estilo'], $novo['uva'], $novo['volume'], $novo['alcool'], $novo['servir'],
+            $valores = [$novo['nome'], $linha, $novo['estilo'], $novo['uva'], $novo['volume'], $novo['tamanhos'], $novo['alcool'], $novo['servir'],
                 $novo['descricao'], $novo['premio'], $foto, $novo['codigo'], $novo['ean'],
                 $novo['caixa'] === '' ? null : (int) $novo['caixa'], $preco];
             if ($id) {
-                $pdo->prepare('UPDATE produtos SET nome = ?, linha = ?, estilo = ?, uva = ?, volume = ?, alcool = ?, servir = ?, descricao = ?, premio = ?, foto = ?, codigo = ?, ean = ?, caixa = ?, preco = ? WHERE id = ?')
+                $pdo->prepare('UPDATE produtos SET nome = ?, linha = ?, estilo = ?, uva = ?, volume = ?, tamanhos = ?, alcool = ?, servir = ?, descricao = ?, premio = ?, foto = ?, codigo = ?, ean = ?, caixa = ?, preco = ? WHERE id = ?')
                     ->execute([...$valores, $id]);
                 if ($fotoNova) {
                     apagar_upload($p['foto']);
@@ -101,8 +102,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             } else {
                 catalogo_semear();
                 $ordem = (int) $pdo->query('SELECT COALESCE(MAX(ordem), 0) FROM produtos')->fetchColumn() + 10;
-                $pdo->prepare('INSERT INTO produtos (nome, linha, estilo, uva, volume, alcool, servir, descricao, premio, foto, codigo, ean, caixa, preco, ordem, ativo, criado_em)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)')->execute([...$valores, $ordem, now()]);
+                $pdo->prepare('INSERT INTO produtos (nome, linha, estilo, uva, volume, tamanhos, alcool, servir, descricao, premio, foto, codigo, ean, caixa, preco, ordem, ativo, criado_em)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)')->execute([...$valores, $ordem, now()]);
                 flash($novo['nome'] . ' entrou no catálogo, no fim da lista. Use as setas para mudar a posição.');
             }
             header('Location: catalogo.php');
@@ -123,7 +124,7 @@ painel_header($id ? 'Editar produto' : 'Adicionar produto', 'catalogo', $user);
     <header class="page-top">
       <p class="eyebrow"><span aria-hidden="true"></span>Catálogo para revendedores<span aria-hidden="true"></span></p>
       <h1 class="title"><em><?= $id ? 'Editar' : 'Adicionar' ?></em> <?= $id ? e($p['nome']) : 'produto' ?></h1>
-      <p class="sub">Muda só o catálogo em PDF. As páginas de produto do site continuam como estão.</p>
+      <p class="sub">Muda o catálogo em PDF e as opções do pedido pelo site. Os textos das páginas de produto continuam como estão.</p>
     </header>
 
     <div class="detail detail--editor">
@@ -152,6 +153,9 @@ painel_header($id ? 'Editar produto' : 'Adicionar produto', 'catalogo', $user);
             <label class="field field--sm"><span class="field__label">Servir a</span>
               <input type="text" name="servir" maxlength="20" value="<?= e($p['servir']) ?>" placeholder="6 a 9°C" /></label>
           </div>
+          <label class="field"><span class="field__label">Tamanhos à venda</span>
+            <input type="text" name="tamanhos" maxlength="160" value="<?= e($p['tamanhos']) ?>" placeholder="Ex.: 750ml, Garrafinha 375ml, Garrafão 4,6 L" />
+            <span class="hint">Separe por vírgula. O cliente escolhe entre eles ao fazer o pedido pelo site. Vazio = só o volume acima.</span></label>
           <label class="field"><span class="field__label">Descrição</span>
             <textarea name="descricao" rows="3" maxlength="320" required placeholder="Cor, aroma e paladar, em uma ou duas frases."><?= e($p['descricao']) ?></textarea></label>
           <label class="field"><span class="field__label">Prêmio (opcional)</span>

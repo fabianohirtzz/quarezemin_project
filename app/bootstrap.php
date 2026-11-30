@@ -173,6 +173,20 @@ function migrate(PDO $pdo): void
             criado_em DATETIME NOT NULL,
             atualizado_em DATETIME NOT NULL
         )$tail",
+        "CREATE TABLE IF NOT EXISTS pedidos (
+            id $id,
+            nome VARCHAR(120) NOT NULL,
+            whatsapp VARCHAR(20) NOT NULL,
+            email VARCHAR(160) NOT NULL,
+            cidade VARCHAR(100) NULL,
+            itens TEXT NOT NULL,
+            garrafas INT NOT NULL DEFAULT 0,
+            observacoes TEXT NULL,
+            situacao VARCHAR(20) NOT NULL DEFAULT 'novo',
+            notas TEXT NULL,
+            criado_em DATETIME NOT NULL,
+            atualizado_em DATETIME NOT NULL
+        )$tail",
         "CREATE TABLE IF NOT EXISTS ajustes (
             chave VARCHAR(60) NOT NULL PRIMARY KEY,
             valor TEXT NOT NULL
@@ -190,6 +204,10 @@ function migrate(PDO $pdo): void
     // Colunas acrescentadas depois que o banco já existia
     if (!coluna_existe($pdo, 'reels', 'pagina')) {
         $pdo->exec("ALTER TABLE reels ADD COLUMN pagina VARCHAR(20) NOT NULL DEFAULT 'home'");
+    }
+    // Tamanhos à venda de cada rótulo (ex.: "750ml, Garrafão 4,6 L"), usados no pedido pelo site
+    if (!coluna_existe($pdo, 'produtos', 'tamanhos')) {
+        $pdo->exec("ALTER TABLE produtos ADD COLUMN tamanhos VARCHAR(160) NOT NULL DEFAULT ''");
     }
     // Integração com o CRM Simples (app/crm.php)
     if (!coluna_existe($pdo, 'revendedores', 'crm_id')) {

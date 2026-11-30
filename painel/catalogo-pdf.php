@@ -124,7 +124,7 @@ function pe_folha(int $n): string
         </div>
         <div class="cantina__texto">
           <p class="cantina__lede">Das regiões de Toscana e Vêneto ao Sul Catarinense, a família Quarezemin cultiva a arte do vinho desde 2002.</p>
-          <p>Uvas selecionadas, poda e vindima manuais e vinhos envelhecidos em cantina de pedra. Estamos em Içara, coração da Denominação de Origem Vales da Uva Goethe, a primeira D.O. de vinhos de Santa Catarina e a única região do mundo a cultivar a uva Goethe com Indicação Geográfica certificada.</p>
+          <p>Uvas selecionadas, poda e vindima manuais e vinhos envelhecidos em cantina de pedra. Nossos vinhos vêm da Denominação de Origem Vales da Uva Goethe, a primeira D.O. de vinhos de Santa Catarina e a única região do mundo a cultivar a uva Goethe com Indicação Geográfica certificada.</p>
         </div>
       </div>
       <div class="motivos">

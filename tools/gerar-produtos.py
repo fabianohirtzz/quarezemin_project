@@ -13,8 +13,58 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "produto-template.html"
 
-IP = "IP Vales da Uva Goethe"
+IP = "D.O. Vales da Uva Goethe"
 CANTINA = "Cantina em pedra"
+
+CART_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>'
+            '<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>')
+
+# Pop-up "Fazer pedido" (assets/js/pedido-modal.js). Os vinhos e tamanhos vêm do painel (api/produtos.php).
+PEDIDO_MODAL = """
+    <!-- Pop-up de pedido: abre pelo botão "Fazer pedido" -->
+    <dialog class="agendar-modal pedido-modal" id="pedido" aria-labelledby="pedido-title">
+      <div class="agendar-modal__inner">
+        <header class="agendar-modal__head">
+          <p class="visitas__eyebrow"><span aria-hidden="true"></span>Pedido pelo site · resposta pelo WhatsApp<span aria-hidden="true"></span></p>
+          <h2 class="agendar-modal__title" id="pedido-title"><em>Faça</em> seu pedido</h2>
+          <button class="agendar-modal__close" type="button" data-pedido-fechar aria-label="Fechar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <div class="visitas__card visitas__card--modal pedido-card">
+          <div class="visitas__card-glow" aria-hidden="true"></div>
+          <div class="visitas__card-content">
+            <form class="visitas__form is-active pedido-form" action="api/pedido.php" novalidate>
+              <fieldset class="pedido-itens">
+                <legend class="visitas__field-label">Vinhos</legend>
+                <div class="pedido-itens__lista" data-pedido-itens></div>
+                <div class="pedido-itens__foot">
+                  <button class="pedido-itens__add" type="button" data-pedido-add>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Adicionar outro vinho
+                  </button>
+                  <span class="pedido-itens__total" data-pedido-total></span>
+                </div>
+              </fieldset>
+              <div class="visitas__form-row"><label class="visitas__field"><span class="visitas__field-label">Nome completo</span><input type="text" name="nome" autocomplete="name" placeholder="Como devemos te chamar?" required /></label></div>
+              <div class="visitas__form-row visitas__form-row--two">
+                <label class="visitas__field"><span class="visitas__field-label">WhatsApp</span><input type="tel" name="whatsapp" autocomplete="tel" placeholder="(00) 0 0000-0000" required /></label>
+                <label class="visitas__field"><span class="visitas__field-label">E-mail</span><input type="email" name="email" autocomplete="email" placeholder="voce@email.com" required /></label>
+              </div>
+              <div class="visitas__form-row"><label class="visitas__field"><span class="visitas__field-label">Cidade</span><input type="text" name="cidade" autocomplete="address-level2" placeholder="Ex. Criciúma/SC" /></label></div>
+              <div class="visitas__form-row"><label class="visitas__field"><span class="visitas__field-label">Observações</span><textarea name="observacoes" rows="3" maxlength="1000" placeholder="Retirada na cantina, entrega, presente..."></textarea></label></div>
+              <div class="visitas__trap" aria-hidden="true"><label>Deixe em branco<input type="text" name="site" tabindex="-1" autocomplete="off" /></label></div>
+              <div class="visitas__form-foot">
+                <button type="submit" class="visitas__submit"><span>Enviar pedido</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+                <p class="visitas__form-note">Pagamento e entrega combinamos com você pelo WhatsApp.</p>
+              </div>
+              <p class="visitas__status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </dialog>"""
 
 PRODUTOS = [
     {
@@ -27,8 +77,8 @@ PRODUTOS = [
         "lede": "Vinho delicado, de coloração amarelo palha com reflexos dourados. "
                 "Bouquet finíssimo que combina mel, flores brancas, frutas cítricas e um toque mineral.",
         "notas": "Ao paladar, ótimo equilíbrio entre frescor e maciez, com bom corpo, ótima acidez "
-                 "e final agradavelmente mineral. As uvas são cultivadas em Azambuja, Pedras Grandes/SC, "
-                 "nos Vales da Uva Goethe, e o vinho leva o selo da Indicação de Procedência. Margherita é "
+                 "e final agradavelmente mineral. As uvas são cultivadas em Azambuja, Pedras Grandes e "
+                 "Cocal do Sul, nos Vales da Uva Goethe, e o vinho leva o selo da Denominação de Origem. Margherita é "
                  "uma homenagem à mãe do fundador da vinícola, de uma família com tradição centenária na "
                  "produção de uvas e vinhos.",
         "specs": [("Uva", "Goethe"), ("Volume", "750ml"), ("Álcool", "11,5%"), ("Servir", "6 a 9°C")],
@@ -49,8 +99,8 @@ PRODUTOS = [
                 "Bouquet finíssimo que combina mel, flores brancas, frutas cítricas e um toque mineral.",
         "notas": "Ao paladar, equilíbrio entre frescor e maciez, com bom corpo, ótima acidez e final "
                  "agradavelmente mineral. Equilibrado, fresco e alegre. As uvas são cultivadas em Azambuja, "
-                 "Pedras Grandes/SC, nos Vales da Uva Goethe, e o vinho leva o selo da Indicação de "
-                 "Procedência. Margherita é uma homenagem à mãe do fundador da vinícola.",
+                 "Pedras Grandes e Cocal do Sul, nos Vales da Uva Goethe, e o vinho leva o selo da "
+                 "Denominação de Origem. Margherita é uma homenagem à mãe do fundador da vinícola.",
         "specs": [("Uva", "Goethe"), ("Volume", "750ml"), ("Álcool", "11,5%"), ("Servir", "6 a 9°C")],
         "harmoniza": "Carnes brancas, peixes, frutos do mar, risotos, pratos agridoces e comidas condimentadas. "
                      "Perfeito com culinária tailandesa e japonesa, como o sushi, em dias quentes, festas e eventos.",
@@ -171,7 +221,7 @@ PRODUTOS = [
         "titulo": "<em>Merlot</em>",
         "linha": "Linha Fino · 100% Merlot · Seco",
         "rail": CANTINA,
-        "premios": [],
+        "premios": ["Medalha de Prata · Brasil Wine Cup 2025"],
         "lede": "Vermelho rubi, bem estruturado, com taninos macios e ótimo equilíbrio.",
         "notas": "Aroma intenso e frutado, que remete a frutas negras maduras como ameixas e mirtilos. "
                  "Elaborado unicamente com uvas da variedade Merlot.",
@@ -298,16 +348,21 @@ def main_html(i, p, wa_svg):
               {escape(p["harmoniza"])}
             </p>
           </div>
+          <p class="produto__tamanhos" data-tamanhos="{p["slug"]}" hidden></p>
           <div class="produto__ctas">
-            <a class="produto__cta produto__cta--whats" href="https://api.whatsapp.com/send?phone=5548999546255&text={wa}" target="_blank" rel="noopener noreferrer">
-              {wa_svg}
-              Pedir pelo WhatsApp
+            <a class="produto__cta produto__cta--gold" href="https://api.whatsapp.com/send?phone=5548999546255&text={wa}" target="_blank" rel="noopener noreferrer" data-pedido="{p["slug"]}">
+              {CART_SVG}
+              Fazer pedido
             </a>
             <a class="produto__cta produto__cta--ghost" href="personalize.html">
               Personalizar este rótulo
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
             </a>
           </div>
+          <p class="produto__whats-alt">
+            Prefere conversar antes?
+            <a href="https://api.whatsapp.com/send?phone=5548999546255&text={wa}" target="_blank" rel="noopener noreferrer">{wa_svg}Fale no WhatsApp</a>
+          </p>
         </div>
       </div>
     </section>
@@ -338,6 +393,7 @@ def main_html(i, p, wa_svg):
 {rel}
       </div>
     </section>
+{PEDIDO_MODAL}
   </main>'''
 
 

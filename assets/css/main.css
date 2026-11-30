@@ -5680,3 +5680,98 @@ html.agendar-lock { overflow: hidden; }
 
 /* Nossa História: fotos dos capítulos em formato quadrado */
 .historia-full__image--square { aspect-ratio: 1 / 1; }
+
+/* ============================================================
+   PEDIDO PELO SITE · botão "Fazer pedido" + pop-up (pedido-modal.js)
+   ============================================================ */
+.produto__cta--gold {
+  border: 0; color: var(--pedra);
+  background: linear-gradient(135deg, var(--dourado), var(--dourado-soft));
+  box-shadow: 0 0 0 1px rgba(201, 160, 80, 0.45), 0 14px 32px rgba(201, 160, 80, 0.28);
+}
+.produto__cta--gold:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--dourado-soft), var(--dourado-light));
+  box-shadow: 0 0 0 1px rgba(201, 160, 80, 0.7), 0 18px 44px rgba(201, 160, 80, 0.4);
+}
+.produto__tamanhos {
+  margin: 0 0 18px;
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--dourado-soft);
+}
+.produto__whats-alt {
+  margin: 16px 0 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(245, 240, 232, 0.6);
+}
+.produto__whats-alt a {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: 4px;
+  color: #6fdc9a;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.produto__whats-alt a svg { width: 14px; height: 14px; }
+
+@media (min-width: 641px) {
+  .pedido-modal { width: min(720px, calc(100vw - 32px)); }
+}
+.pedido-card .visitas__card-content { grid-template-columns: 1fr; }
+.pedido-itens { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pedido-itens legend { padding: 0; margin-bottom: 10px; }
+.pedido-itens__lista { display: flex; flex-direction: column; gap: 12px; }
+.pedido-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 92px 36px;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(245, 240, 232, 0.45);
+  border: 1px solid rgba(125, 19, 23, 0.1);
+}
+.pedido-item .visitas__field select:disabled { opacity: 1; background-image: none; padding-right: 14px; color: var(--pedra); }
+.pedido-item__remover {
+  width: 36px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: rgba(10, 8, 7, 0.5);
+  cursor: pointer;
+  transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.pedido-item__remover:hover { background: rgba(125, 19, 23, 0.08); color: var(--vermelho); }
+.pedido-item__remover svg { width: 18px; height: 18px; }
+.pedido-item__remover[hidden] { display: inline-flex; visibility: hidden; }
+.pedido-itens__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pedido-itens__add {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px dashed rgba(125, 19, 23, 0.35);
+  background: transparent;
+  color: var(--vermelho);
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.pedido-itens__add:hover { background: rgba(125, 19, 23, 0.06); border-color: var(--vermelho); }
+.pedido-itens__add svg { width: 14px; height: 14px; }
+.pedido-itens__add[hidden] { display: none; }
+.pedido-itens__total {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--vermelho);
+}
+@media (max-width: 640px) {
+  .pedido-item { grid-template-columns: minmax(0, 1fr) 84px; }
+  .pedido-item__vinho { grid-column: 1 / -1; }
+  .pedido-item__remover { position: absolute; top: 6px; right: 6px; height: 32px; width: 32px; }
+  .pedido-item { position: relative; padding-top: 14px; }
+  .pedido-item__vinho { padding-right: 34px; }
+}
